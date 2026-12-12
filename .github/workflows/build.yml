@@ -34,7 +34,7 @@ jobs:
           # 核心依赖：缺一个就编不动
           sudo apt-get install -y --no-install-recommends \
             bc bison build-essential ccache curl flex git gnupg gperf \
-            imagemagick libelf-dev libssl-dev libxml2 libxml2-utils \
+            imagemagick libelf-dev libssl-dev libxml2-utils \
             lz4 lzop pngcrush rsync schedtool squashfs-tools \
             xsltproc zip zlib1g-dev libncurses-dev python3
           # 32 位与旧名包：24.04 上部分已改名/移除，装不上也不影响 64 位构建
@@ -86,7 +86,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-polaris
+          name: orbit-ui
           path: |
             workspace/out/target/product/polaris/*.zip
             workspace/out/target/product/polaris/system.img
