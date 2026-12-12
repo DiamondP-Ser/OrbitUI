@@ -74,8 +74,13 @@ jobs:
           cd workspace
           source build/envsetup.sh
           breakfast polaris
+          # breakfast 可能会通过 roomservice 追加设备树，补一次同步
+          repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
           export CCACHE_DIR=$HOME/.ccache
           export USE_CCACHE=1
+          export CCACHE_EXEC=$(command -v ccache)
           if [ "${{ inputs.target }}" = "bacon" ]; then
             mka bacon -j$(nproc)
           else
