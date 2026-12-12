@@ -1,34 +1,36 @@
-# orbitui · 系统底座（LineageOS for MIX 2S）
+# OrbitUI · 系统底座
 
-用 GitHub Actions 给 MIX 2S（polaris）编 LineageOS 22.2 的流水线。
-不需要本地有编译环境，也不需要懂 Android 构建。
-
-## 你需要做什么（总共 5 步）
-
-1. 注册/登录 GitHub
-2. 新建一个**公开**仓库（public，公开仓库跑 Actions 不扣分钟数）
-3. 把这个文件夹里的东西原样传上去（网页上传就行，不用命令行）
-4. 点仓库顶部的 **Actions** → 左边选 `Build LineageOS` → 右边 **Run workflow**
-5. 等 3–6 小时，进这次运行的页面，最下面 **Artifacts** 下载 `lineage-polaris` 压缩包
-
-产物是一个卡刷包，丢进 rec 刷就行。
-
-## 第一次会失败，这是正常的
-
-原因是编译这台机器要 4–6 小时，GitHub 免费 runner 上限 6 小时，还要下载几十 GB 源码。
-所以第一次只编 `systemimage`（小、快、失败点清楚）。流程里已经拆好两个任务：
-
-- `systemimage`：先跑这个，几十分钟，通了说明工具链没问题
-- `bacon`：完整卡刷包，跑通后才用
+基于 LineageOS 的自有 Android 系统，目标是「零 GMS + 手表协同」。
+当前阶段：给 MIX 2S（polaris）编出第一版可开机系统。
 
 ## 目录
 
 ```
-.github/workflows/build.yml   GitHub Actions 流水线
-docs/                         后续要加的文档、补丁说明
+manifest/orbitui.xml     机型清单（设备树 / 内核 / 驱动），换机型只改这里
+patches/                 对上游的小改动，编译前 git apply
+configs/                 品牌层：产品名、overlay、预装 App
+scripts/build-local.sh   本地 / 服务器一键编译
+docs/build-local.md      编译环境与步骤
+docs/porting.md          别人怎么适配到自己的机型
+.github/workflows/       GitHub Actions（免费 runner 空间不足，保留作自托管用）
 ```
 
-## 以后怎么加自己的功能
+## 编译
 
-改 `docs/` 里记录的补丁，或者在这里加 `patches/` 目录，统一在 workflow 里 apply。
-具体的等第一步跑通了再说。
+```bash
+git clone git@github.com:DiamondP-Ser/OrbitUI.git
+cd OrbitUI
+./scripts/build-local.sh systemimage   # 先验证链路
+./scripts/build-local.sh bacon         # 出完整卡刷包
+```
+
+硬件要求见 [docs/build-local.md](docs/build-local.md)：200GB+ 空闲磁盘、16GB+ 内存。
+
+## 适配别的机型
+
+见 [docs/porting.md](docs/porting.md)。核心只有三行清单要换。
+
+## 关于源码
+
+本仓库**不包含** Android 源码，只包含清单与脚本。
+执行 `repo sync` 时才会从上游（LineageOS、TheMuppets）把源码拉到本地编译目录，拉下来的东西不进 git。
