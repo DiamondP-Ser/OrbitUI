@@ -58,16 +58,18 @@ jobs:
       - name: Cache ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          max-size: 8G
+          max-size: 2G
           key: polaris-${{ github.run_id }}
 
       - name: Repo init & sync
         run: |
+          df -h /
           mkdir -p workspace && cd workspace
-          repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --depth=1
+          repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --depth=1 --partial-clone --clone-filter=blob:none --no-clone-bundle
           mkdir -p .repo/local_manifests
           cp $GITHUB_WORKSPACE/local_manifest.xml .repo/local_manifests/ || true
-          repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
+          repo sync -c -j8 --force-sync --no-clone-bundle --no-tags --optimized-fetch
+          df -h /
 
       - name: Build
         run: |
@@ -75,7 +77,8 @@ jobs:
           source build/envsetup.sh
           breakfast polaris
           # breakfast 可能会通过 roomservice 追加设备树，补一次同步
-          repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
+          repo sync -c -j8 --force-sync --no-clone-bundle --no-tags --optimized-fetch
+          df -h /
           export ALLOW_MISSING_DEPENDENCIES=true
           export LC_ALL=C
           export CCACHE_DIR=$HOME/.ccache
