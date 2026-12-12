@@ -67,7 +67,7 @@ jobs:
           mkdir -p workspace && cd workspace
           repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --depth=1 --partial-clone --clone-filter=blob:none --no-clone-bundle
           mkdir -p .repo/local_manifests
-          cp $GITHUB_WORKSPACE/local_manifest.xml .repo/local_manifests/ || true
+          cp $GITHUB_WORKSPACE/manifest/orbitui.xml .repo/local_manifests/orbitui.xml
           repo sync -c -j8 --force-sync --no-clone-bundle --no-tags --optimized-fetch
           df -h /
 

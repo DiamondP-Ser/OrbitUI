@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OrbitUI 机型清单
+  -----------------
+  只放「polaris 这台机器」特有的仓库：设备树、内核、闭源驱动。
+  品牌层、App、补丁不放这里，见 manifest/default 说明（docs/porting.md）。
+
+  换机型时，改下面三行即可。
+-->
+<manifest>
+  <project name="LineageOS/android_device_xiaomi_polaris"
+           path="device/xiaomi/polaris"
+           remote="github" revision="lineage-22.2" />
+
+  <project name="LineageOS/android_kernel_xiaomi_sdm845"
+           path="kernel/xiaomi/sdm845"
+           remote="github" revision="lineage-22.2" />
+
+  <project name="TheMuppets/proprietary_vendor_xiaomi_polaris"
+           path="vendor/xiaomi/polaris"
+           remote="github" revision="lineage-22.2" />
+</manifest>

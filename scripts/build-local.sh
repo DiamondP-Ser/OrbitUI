@@ -12,7 +12,7 @@ mkdir -p "$WORK" && cd "$WORK"
 if [ ! -d .repo ]; then
   repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --depth=1
   mkdir -p .repo/local_manifests
-  cp "$(dirname "$0")/../local_manifest.xml" .repo/local_manifests/
+  cp "$(dirname "$0")/../manifest/orbitui.xml" .repo/local_manifests/
 fi
 
 repo sync -c -j"$JOBS" --force-sync --no-clone-bundle --no-tags
