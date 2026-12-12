@@ -1,4 +1,4 @@
-# lineage-polaris
+# orbitui · 系统底座（LineageOS for MIX 2S）
 
 用 GitHub Actions 给 MIX 2S（polaris）编 LineageOS 22.2 的流水线。
 不需要本地有编译环境，也不需要懂 Android 构建。
