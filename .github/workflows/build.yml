@@ -31,11 +31,17 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex \
-            g++-multilib gcc-multilib git gnupg gperf imagemagick protobuf-compiler \
-            lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool \
-            libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils \
-            lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+          # 核心依赖：缺一个就编不动
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache curl flex git gnupg gperf \
+            imagemagick libelf-dev libssl-dev libxml2 libxml2-utils \
+            lz4 lzop pngcrush rsync schedtool squashfs-tools \
+            xsltproc zip zlib1g-dev libncurses-dev python3
+          # 32 位与旧名包：24.04 上部分已改名/移除，装不上也不影响 64 位构建
+          sudo apt-get install -y --no-install-recommends \
+            g++-multilib gcc-multilib lib32z1-dev || echo "multilib skipped"
+          sudo apt-get install -y --no-install-recommends \
+            lib32ncurses-dev lib32readline-dev libsdl1.2-compat-dev || echo "legacy 32-bit skipped"
 
       - name: Setup repo
         run: |
