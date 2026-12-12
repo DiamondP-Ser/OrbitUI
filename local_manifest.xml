@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- LineageOS 官方设备树与厂商 blob（polaris 由 bgcngm 维护） -->
+  <!-- 只拉 polaris 自己的设备树、内核、驱动，不拉全量小米仓库 -->
   <project name="LineageOS/android_device_xiaomi_polaris" path="device/xiaomi/polaris" remote="github" revision="lineage-22.2" />
-  <project name="TheMuppets/proprietary_vendor_xiaomi" path="vendor/xiaomi" remote="github" revision="lineage-22.2" />
   <project name="LineageOS/android_kernel_xiaomi_sdm845" path="kernel/xiaomi/sdm845" remote="github" revision="lineage-22.2" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_polaris" path="vendor/xiaomi/polaris" remote="github" revision="lineage-22.2" />
 </manifest>
