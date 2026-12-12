@@ -1,0 +1,87 @@
+name: Build LineageOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '构建目标'
+        type: choice
+        options: [systemimage, bacon]
+        default: systemimage
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      # 免费 runner 磁盘只有 ~14GB，这一步腾到 ~60GB
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 8192
+          temp-reserve-mb: 2048
+          remove-dotnet: true
+          remove-android: true
+          remove-haskell: true
+          remove-codeql: true
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex \
+            g++-multilib gcc-multilib git gnupg gperf imagemagick protobuf-compiler \
+            lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool \
+            libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils \
+            lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+
+      - name: Setup repo
+        run: |
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod +x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Configure git
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@local"
+
+      - name: Cache ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          max-size: 8G
+          key: polaris-${{ github.run_id }}
+
+      - name: Repo init & sync
+        run: |
+          mkdir -p workspace && cd workspace
+          repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --depth=1
+          mkdir -p .repo/local_manifests
+          cp $GITHUB_WORKSPACE/local_manifest.xml .repo/local_manifests/ || true
+          repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
+
+      - name: Build
+        run: |
+          cd workspace
+          source build/envsetup.sh
+          breakfast polaris
+          export CCACHE_DIR=$HOME/.ccache
+          export USE_CCACHE=1
+          if [ "${{ inputs.target }}" = "bacon" ]; then
+            mka bacon -j$(nproc)
+          else
+            mka systemimage -j$(nproc)
+          fi
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-polaris
+          path: |
+            workspace/out/target/product/polaris/*.zip
+            workspace/out/target/product/polaris/system.img
+          if-no-files-found: warn

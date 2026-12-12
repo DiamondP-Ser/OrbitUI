@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- LineageOS 官方设备树与厂商 blob（polaris 由 bgcngm 维护） -->
+  <project name="LineageOS/android_device_xiaomi_polaris" path="device/xiaomi/polaris" remote="github" revision="lineage-22.2" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi" path="vendor/xiaomi" remote="github" revision="lineage-22.2" />
+  <project name="LineageOS/android_kernel_xiaomi_sdm845" path="kernel/xiaomi/sdm845" remote="github" revision="lineage-22.2" />
+</manifest>
